@@ -18,3 +18,14 @@ def books():
     rows = conn.execute("SELECT * FROM books").fetchall()
     conn.close()
     return {"books": [dict(row) for row in rows]}
+
+@app.get("/books/<int:book_id>")
+def get_book(book_id):
+    conn = get_db()
+    row = conn.execute(
+        "SELECT * FROM books WHERE id = ?", (book_id,)
+    ).fetchone()
+    conn.close()
+    if row is None:
+        return {"error": "Book not found"}, 404
+    return dict(row)

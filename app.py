@@ -67,3 +67,28 @@ def borrow_copy(copy_id):
     conn.commit()
     conn.close()
     return {"message": "Borrowed", "due_date": due.isoformat()}
+
+@app.post("/copies/<int:copy_id>/return")
+def return_copy(copy_id):
+    data = request.get_json(silent=True) or {}
+    new_status = "damaged" if data.get("damaged") else "available"
+
+    conn = get_db()
+    borrowing = conn.execute(
+        "SELECT * FROM borrowings WHERE copy_id = ? AND return_date IS NULL",
+        (copy_id,)
+    ).fetchone()
+    if borrowing is None:
+        conn.close()
+        return {"error": "This copy is not currently borrowed"}, 400
+
+    conn.execute(
+        "UPDATE borrowings SET return_date = ? WHERE id = ?",
+        (date.today().isoformat(), borrowing["id"])
+    )
+    conn.execute(
+        "UPDATE copies SET status = ? WHERE id = ?", (new_status,copy_id)
+    )
+    conn.commit()
+    conn.close()
+    return {"message": "Returned", "status": new_status}

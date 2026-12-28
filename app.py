@@ -25,7 +25,13 @@ def get_book(book_id):
     row = conn.execute(
         "SELECT * FROM books WHERE id = ?", (book_id,)
     ).fetchone()
+    available = conn.execute(
+        "SELECT COUNT(*) FROM copies WHERE book_id = ? AND status = 'available'",
+        (book_id,)
+).fetchone()[0]
     conn.close()
     if row is None:
         return {"error": "Book not found"}, 404
-    return dict(row)
+    book = dict(row)
+    book["available_copies"] = available
+    return book

@@ -1,5 +1,6 @@
 import sqlite3
-from flask import Flask
+from flask import Flask, request
+from datetime import date, timedelta
 
 app = Flask(__name__)
 
@@ -35,3 +36,34 @@ def get_book(book_id):
     book = dict(row)
     book["available_copies"] = available
     return book
+
+@app.post("/copies/<int:copy_id>/borrow")
+def borrow_copy(copy_id):
+    data = request.get_json()
+    borrower = data.get("borrower_name")
+    if not borrower:
+        return {"error": "borrower_name is required"}, 400
+
+    conn = get_db()
+    copy = conn.execute(
+        "SELECT * FROM copies WHERE id = ?", (copy_id,)
+    ).fetchone()
+    if copy is None:
+        conn.close()
+        return {"error": "Copy not found"}, 404
+    if copy["status"] != "available":
+        conn.close()
+        return {"error": "Copy is not available"}, 400
+
+    today = date.today()
+    due = today + timedelta(days=14)
+    conn.execute(
+        "INSERT INTO borrowings (copy_id, borrower_name, borrow_date, due_date) VALUES (?, ?, ?, ?)",
+        (copy_id, borrower, today.isoformat(), due.isoformat())
+    )
+    conn.execute(
+        "UPDATE copies SET status = 'borrowed' WHERE id = ?", (copy_id,)
+    )
+    conn.commit()
+    conn.close()
+    return {"message": "Borrowed", "due_date": due.isoformat()}

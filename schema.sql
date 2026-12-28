@@ -17,6 +17,7 @@ CREATE TABLE borrowings (
     copy_id INTEGER NOT NULL,
     borrower_name TEXT NOT NULL,
     borrow_date TEXT NOT NULL,
+    due_date TEXT NOT NULL,
     return_date TEXT,
     FOREIGN KEY (copy_id) REFERENCES copies(id)
 );

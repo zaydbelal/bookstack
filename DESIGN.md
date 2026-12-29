@@ -29,5 +29,9 @@ Users: There are 2 main groups of users, which are the staff and the students. S
 ## 6. API structure
 
 ## 7. Key decisions
-
+### Decision: Use ISBN to identify a book
+- **Problem**: The same book could be added twice, so a student would see the same book as 2 different results
+- **Options**: Same title, same title and author, or same ISBN
+-  **Choice and reason**: ISBN, because it is a unique number per book even if the title and author are the same for different editions
+-  **Trade off**: Old books without ISBNs are prone to being added twice
 ## 8. Limitations and future work

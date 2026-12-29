@@ -19,7 +19,14 @@ def books():
     pattern = f"%{q}%"
     conn = get_db()
     rows = conn.execute(
-        "SELECT * FROM books WHERE title LIKE ? OR author LIKE ?",
+        """
+        SELECT books.*,
+            (SELECT COUNT(*) FROM copies
+             WHERE copies.book_id = books.id AND copies.status = 'available'
+            ) AS available_copies
+        FROM books
+        WHERE title LIKE ? OR author LIKE ?
+        """,
         (pattern, pattern)
     ).fetchall()
     conn.close()

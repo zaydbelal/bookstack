@@ -97,7 +97,13 @@ def return_copy(copy_id):
 def current_borrowings(borrower_name):
     conn = get_db()
     rows = conn.execute(
-        "SELECT * FROM borrowings WHERE borrower_name = ? AND return_date IS NULL",
+        """
+        SELECT books.title, copies.serial_number, borrowings.due_date
+        FROM borrowings
+        JOIN copies ON borrowings.copy_id = copies.id
+        JOIN books ON copies.book_id = books.id
+        WHERE borrowings.borrower_name = ? AND borrowings.return_date IS NULL
+        """,
         (borrower_name,)
     ).fetchall()
     conn.close()
@@ -107,7 +113,13 @@ def current_borrowings(borrower_name):
 def borrowing_history(borrower_name):
     conn = get_db()
     rows = conn.execute(
-        "SELECT * FROM borrowings WHERE borrower_name = ? AND return_date IS NOT NULL",
+        """
+        SELECT books.title, copies.serial_number, borrowings.return_date
+        FROM borrowings
+        JOIN copies ON borrowings.copy_id = copies.id
+        JOIN books ON copies.book_id = books.id
+        WHERE borrowings.borrower_name = ? AND borrowings.return_date IS NOT NULL
+        """,
         (borrower_name,)
     ).fetchall()
     conn.close()

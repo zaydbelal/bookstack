@@ -137,3 +137,25 @@ def borrowing_history(borrower_name):
     ).fetchall()
     conn.close()
     return {"history": [dict(row) for row in rows]}
+
+@app.post("/books")
+def add_book():
+    data = request.get_json()
+    title = data.get("title")
+    author = data.get("author")
+    isbn = data.get("isbn")
+    if not title or not author:
+        return {"error": "title and author are required"}, 400
+    
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT INTO books (title, author, isbn) VALUES (?, ?, ?)",
+            (title, author, isbn)
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.close()
+        return {"error": "Book with this ISBN already exists"}, 409
+    conn.close()
+    return {"message": "Book added"}, 201

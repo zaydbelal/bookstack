@@ -92,3 +92,23 @@ def return_copy(copy_id):
     conn.commit()
     conn.close()
     return {"message": "Returned", "status": new_status}
+
+@app.get("/borrowers/<borrower_name>/current")
+def current_borrowings(borrower_name):
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT * FROM borrowings WHERE borrower_name = ? AND return_date IS NULL",
+        (borrower_name,)
+    ).fetchall()
+    conn.close()
+    return {"borrowings": [dict(row) for row in rows]}
+
+@app.get("/borrowers/<borrower_name>/history")
+def borrowing_history(borrower_name):
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT * FROM borrowings WHERE borrower_name = ? AND return_date IS NOT NULL",
+        (borrower_name,)
+    ).fetchall()
+    conn.close()
+    return {"history": [dict(row) for row in rows]}

@@ -15,10 +15,16 @@ def health():
 
 @app.get("/books")
 def books():
+    q = request.args.get("q", "")
+    pattern = f"%{q}%"
     conn = get_db()
-    rows = conn.execute("SELECT * FROM books").fetchall()
+    rows = conn.execute(
+        "SELECT * FROM books WHERE title LIKE ? OR author LIKE ?",
+        (pattern, pattern)
+    ).fetchall()
     conn.close()
     return {"books": [dict(row) for row in rows]}
+
 
 @app.get("/books/<int:book_id>")
 def get_book(book_id):

@@ -1,9 +1,11 @@
 import sqlite3
-from flask import Flask, request
+import os
+from flask import Flask, request, session
 from datetime import date, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
+app.secret_key = os.getenv("SECRET_KEY", "dev-key")
 
 def get_db():
     conn = sqlite3.connect("bookstack.db")
@@ -271,3 +273,34 @@ def register():
         return {"error": "Username already exists"}, 409
     conn.close()
     return {"message": "User registered"}, 201
+
+@app.post("/login")
+def login():
+    data = request.get_json()
+    username = data.get("username")
+    password = data.get("password")
+    if not username or not password:
+        return {"error": "username and password are required"}, 400
+    conn = get_db()
+    user = conn.execute(
+        "SELECT * FROM users WHERE username = ?", (username,)
+    ).fetchone()
+    conn.close()
+    if user is None or not check_password_hash(user["password_hash"], password):
+        return {"error": "Wrong username or password"}, 401
+    session["user_id"] = user["id"]
+    return {"message": "Logged in", "role": user["role"]}
+
+@app.get("/me")
+def me():
+    user_id = session.get("user_id")
+    if user_id is None:
+        return {"error": "Please log in first"}, 401
+    conn = get_db()
+    user = conn.execute(
+        "SELECT id, username, role FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+    conn.close()
+    if user is None:
+        return {"error": "User not found"}, 404
+    return {"username": user["username"], "role": user["role"]}

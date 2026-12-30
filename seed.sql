@@ -37,13 +37,13 @@ INSERT INTO copies (serial_number, book_id, status) VALUES
 
 -- Books still out. Dates are worked out from today, so some are always overdue.
 INSERT INTO borrowings (copy_id, borrower_name, borrow_date, due_date) VALUES
-    (2, 'Aiden', date('now', '-20 days'), date('now', '-6 days')),
-    (6, 'Harshil', date('now', '-3 days'), date('now', '+11 days')),
-    (7, 'Meera', date('now', '-16 days'), date('now', '-2 days')),
-    (9, 'Harshil', date('now', '-10 days'), date('now', '+4 days'));
+    (2, 'aiden', date('now', '-20 days'), date('now', '-6 days')),
+    (6, 'harshil', date('now', '-3 days'), date('now', '+11 days')),
+    (7, 'meera', date('now', '-16 days'), date('now', '-2 days')),
+    (9, 'harshil', date('now', '-10 days'), date('now', '+4 days'));
 
 -- Books already returned.
 INSERT INTO borrowings (copy_id, borrower_name, borrow_date, due_date, return_date) VALUES
-    (1, 'Harshil', date('now', '-60 days'), date('now', '-46 days'), date('now', '-50 days')),
-    (1, 'Meera', date('now', '-40 days'), date('now', '-26 days'), date('now', '-30 days')),
-    (13, 'Aiden', date('now', '-35 days'), date('now', '-21 days'), date('now', '-22 days'));
+    (1, 'harshil', date('now', '-60 days'), date('now', '-46 days'), date('now', '-50 days')),
+    (1, 'meera', date('now', '-40 days'), date('now', '-26 days'), date('now', '-30 days')),
+    (13, 'aiden', date('now', '-35 days'), date('now', '-21 days'), date('now', '-22 days'));

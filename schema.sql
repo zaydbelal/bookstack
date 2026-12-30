@@ -1,3 +1,10 @@
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'student'
+);
+
 CREATE TABLE books (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
@@ -22,3 +29,4 @@ CREATE TABLE borrowings (
     return_date TEXT,
     FOREIGN KEY (copy_id) REFERENCES copies(id)
 );
+

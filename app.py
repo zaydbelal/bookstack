@@ -1,6 +1,7 @@
 import sqlite3
 from flask import Flask, request
 from datetime import date, timedelta
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 
@@ -249,3 +250,24 @@ def edit_book(book_id):
         return {"error": "Book with this ISBN already exists"}, 409
     conn.close()
     return {"message": "Book updated"}, 200
+
+@app.post("/register")
+def register():
+    data = request.get_json()
+    username = data.get("username")
+    password = data.get("password")
+    if not username or not password:
+        return {"error": "username and password are required"}, 400
+    password_hash = generate_password_hash(password)
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+            (username, password_hash)
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.close()
+        return {"error": "Username already exists"}, 409
+    conn.close()
+    return {"message": "User registered"}, 201

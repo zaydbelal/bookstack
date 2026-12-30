@@ -220,3 +220,32 @@ def overdue_borrowings():
     conn.close()
     return {"borrowings": [dict(row) for row in rows]}
 
+@app.put("/books/<int:book_id>")
+def edit_book(book_id):
+    data = request.get_json()
+    title = data.get("title")
+    author = data.get("author")
+    isbn = data.get("isbn")
+
+    if not title or not author:
+        return {"error": "title and author are required"}, 400
+
+    conn = get_db()
+    book = conn.execute(
+        "SELECT * FROM books WHERE id = ?", (book_id,)
+    ).fetchone()
+    if book is None:
+        conn.close()
+        return {"error": "Book not found"}, 404
+
+    try:
+        conn.execute(
+            "UPDATE books SET title = ?, author = ?, isbn = ? WHERE id = ?",
+            (title, author, isbn, book_id)
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.close()
+        return {"error": "Book with this ISBN already exists"}, 409
+    conn.close()
+    return {"message": "Book updated"}, 200

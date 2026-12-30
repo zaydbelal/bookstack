@@ -1,1 +1,1 @@
-27th Dec: Used claude to learn flask, git and SQLite and talk through table table design
+Used Claude as a tutor throughout: it explained concepts, gave me code outlines to fill in, reviewed my code, and wrote some of the starter code, including the first versions of the borrow and return routes. Copilot drafted the edit-book route, which I rewrote.

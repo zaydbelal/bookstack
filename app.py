@@ -13,6 +13,17 @@ def get_db():
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
+def current_user():
+    user_id = session.get("user_id")
+    if user_id is None:
+        return None
+    conn = get_db()
+    user = conn.execute(
+        "SELECT id, username, role FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+    conn.close()
+    return user
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -141,9 +152,14 @@ def borrowing_history(borrower_name):
     ).fetchall()
     conn.close()
     return {"history": [dict(row) for row in rows]}
-
+    
 @app.post("/books")
 def add_book():
+    user = current_user()
+    if user is None:
+        return {"error": "Please log in first"}, 401
+    if user["role"] != "staff":
+        return {"error": "Only staff can add books"}, 403
     data = request.get_json()
     title = data.get("title")
     author = data.get("author")
@@ -293,14 +309,7 @@ def login():
 
 @app.get("/me")
 def me():
-    user_id = session.get("user_id")
-    if user_id is None:
-        return {"error": "Please log in first"}, 401
-    conn = get_db()
-    user = conn.execute(
-        "SELECT id, username, role FROM users WHERE id = ?", (user_id,)
-    ).fetchone()
-    conn.close()
+    user = current_user()
     if user is None:
-        return {"error": "User not found"}, 404
+        return {"error": "Please log in first"}, 401
     return {"username": user["username"], "role": user["role"]}

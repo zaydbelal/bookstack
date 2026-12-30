@@ -18,7 +18,7 @@ Users: There are 2 main groups of users, which are the staff and the students. S
 - Staff can record that a book has been borrowed or returned
 - Staff can view all borrowings that are ongoing
 ## 3. Assumptions
-
+Editing a book replaces all its details, so the ISBN must be sent again or it will be cleared.
 ## 4. Architecture
 
 ## 5. Database design

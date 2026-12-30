@@ -7,6 +7,7 @@ app = Flask(__name__)
 def get_db():
     conn = sqlite3.connect("bookstack.db")
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 @app.get("/health")
@@ -159,3 +160,45 @@ def add_book():
         return {"error": "Book with this ISBN already exists"}, 409
     conn.close()
     return {"message": "Book added"}, 201
+
+@app.post("/books/<int:book_id>/copies")
+def add_copy(book_id):
+    data = request.get_json()
+    serial_number = data.get("serial_number")
+    if not serial_number:
+        return {"error": "Serial number is required"}, 400
+
+    conn = get_db()
+    book = conn.execute(
+        "SELECT * FROM books WHERE id = ?", (book_id,)
+    ).fetchone()
+    if book is None:
+        conn.close()
+        return {"error": "Book not found"}, 404
+    try:
+        conn.execute(
+            "INSERT INTO copies (serial_number, book_id) VALUES (?, ?)",
+            (serial_number, book_id)
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.close()
+        return {"error": "Copy with this serial number already exists"}, 409
+    conn.close()
+    return {"message": "Copy added"}, 201
+
+@app.get("/borrowings")
+def all_borrowings():
+    conn = get_db()
+    rows = conn.execute(
+        """
+        SELECT books.title, copies.serial_number, borrowings.due_date, borrowings.borrower_name
+        FROM borrowings
+        JOIN copies ON borrowings.copy_id = copies.id
+        JOIN books ON copies.book_id = books.id
+        WHERE borrowings.return_date IS NULL
+        Order BY borrowings.due_date
+        """,
+    ).fetchall()
+    conn.close()
+    return {"borrowings": [dict(row) for row in rows]}

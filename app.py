@@ -67,10 +67,10 @@ def get_book(book_id):
 
 @app.post("/copies/<int:copy_id>/borrow")
 def borrow_copy(copy_id):
-    data = request.get_json()
-    borrower = data.get("borrower_name")
-    if not borrower:
-        return {"error": "borrower_name is required"}, 400
+    user = current_user()
+    if user is None:
+        return {"error": "Please log in first"}, 401
+    borrower = user["username"]
 
     conn = get_db()
     copy = conn.execute(
@@ -98,6 +98,11 @@ def borrow_copy(copy_id):
 
 @app.post("/copies/<int:copy_id>/return")
 def return_copy(copy_id):
+    user = current_user()
+    if user is None:
+        return {"error": "Please log in first"}, 401
+    if user["role"] != "staff":
+        return {"error": "Only staff can return copies"}, 403
     data = request.get_json(silent=True) or {}
     new_status = "damaged" if data.get("damaged") else "available"
 
@@ -123,6 +128,11 @@ def return_copy(copy_id):
 
 @app.get("/borrowers/<borrower_name>/current")
 def current_borrowings(borrower_name):
+    user = current_user()
+    if user is None:
+        return {"error": "Please log in first"}, 401
+    if user["role"] != "staff" and user["username"] != borrower_name:
+        return {"error": "You can only view your own borrowings"}, 403
     conn = get_db()
     rows = conn.execute(
         """
@@ -139,6 +149,11 @@ def current_borrowings(borrower_name):
 
 @app.get("/borrowers/<borrower_name>/history")
 def borrowing_history(borrower_name):
+    user = current_user()
+    if user is None:
+        return {"error": "Please log in first"}, 401
+    if user["role"] != "staff" and user["username"] != borrower_name:
+        return {"error": "Only staff can view borrowing history"}, 403
     conn = get_db()
     rows = conn.execute(
         """
@@ -182,6 +197,11 @@ def add_book():
 
 @app.post("/books/<int:book_id>/copies")
 def add_copy(book_id):
+    user = current_user()
+    if user is None:
+        return {"error": "Please log in first"}, 401
+    if user["role"] != "staff":
+        return {"error": "Only staff can add copies"}, 403
     data = request.get_json()
     serial_number = data.get("serial_number")
     if not serial_number:
@@ -208,6 +228,11 @@ def add_copy(book_id):
 
 @app.get("/borrowings")
 def all_borrowings():
+    user = current_user()
+    if user is None:
+        return {"error": "Please log in first"}, 401
+    if user["role"] != "staff":
+        return {"error": "Only staff can view all borrowings"}, 403
     conn = get_db()
     rows = conn.execute(
         """
@@ -224,6 +249,11 @@ def all_borrowings():
 
 @app.get("/borrowings/overdue")
 def overdue_borrowings():
+    user = current_user()
+    if user is None:
+        return {"error": "Please log in first"}, 401
+    if user["role"] != "staff":
+        return {"error": "Only staff can view overdue borrowings"}, 403
     conn = get_db()
     rows = conn.execute(
         """
@@ -241,6 +271,12 @@ def overdue_borrowings():
 
 @app.put("/books/<int:book_id>")
 def edit_book(book_id):
+    user = current_user()
+    if user is None:
+        return {"error": "Please log in first"}, 401
+    if user["role"] != "staff":
+        return {"error": "Only staff can edit books"}, 403
+
     data = request.get_json()
     title = data.get("title")
     author = data.get("author")
@@ -313,3 +349,8 @@ def me():
     if user is None:
         return {"error": "Please log in first"}, 401
     return {"username": user["username"], "role": user["role"]}
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    return {"message": "Logged out"}

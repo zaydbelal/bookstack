@@ -202,3 +202,21 @@ def all_borrowings():
     ).fetchall()
     conn.close()
     return {"borrowings": [dict(row) for row in rows]}
+
+@app.get("/borrowings/overdue")
+def overdue_borrowings():
+    conn = get_db()
+    rows = conn.execute(
+        """
+        SELECT books.title, copies.serial_number, borrowings.due_date, borrowings.borrower_name
+        FROM borrowings
+        JOIN copies ON borrowings.copy_id = copies.id
+        JOIN books ON copies.book_id = books.id
+        WHERE borrowings.return_date IS NULL AND borrowings.due_date < ?
+        Order BY borrowings.due_date
+        """,
+        (date.today().isoformat(),)
+    ).fetchall()
+    conn.close()
+    return {"borrowings": [dict(row) for row in rows]}
+

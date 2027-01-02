@@ -15,7 +15,7 @@ Users: There are 2 main groups of users, which are the staff and the students. S
 - A student can see their borrowing history
 ### Library Staff
 - Staff can add or remove books from the catalogue
-- Staff can record that a book has been borrowed or returned
+- Staff can review that a book has been returned
 - Staff can view all borrowings that are ongoing
 - Staff can edit a book's details and add copies
 - Staff can view overdue books
@@ -29,15 +29,17 @@ Users: There are 2 main groups of users, which are the staff and the students. S
 
 1. Bookstack is a Flask app, the data is stored in SQLite
 2. When someone sends a request, Flask finds a matching route and runs its function
-3. It checks that the data sent is valid
+3. For protected routes, it checks who is logged in and whether their role allows the action
 4. It opens the database with get_db() and reads or changes the data and then closes it
 5. It sends back JSON with a status code 200 if it worked or 404 if something isnt found
 
 ## 5. Database design
-- **books**: stores title and author One row per title
-- **copies**: stores serial number, which book it belongs to, and status (available, borrowed, damaged). One row per physical copy
-- **borrowings**: borrower name, copy serial number, borrow date, due date, and return date. One row per time a book is borrowed.
-A loan points to a copy and a user, a copy points to a book
+- **users**: username, password hash and role (student or staff). One row per person.
+- **books**: title, author and ISBN. One row per title and edition.
+- **copies**: serial number, which book it belongs to, and status (available, borrowed, damaged). One row per physical copy.
+- **borrowings**: which copy, who borrowed it, borrow date, due date and return date. One row per loan.
+
+A loan points to a copy and a user, and a copy points to a book.
 
 ## 6. API structure
 | Method | Address | Who | What it does |
@@ -85,7 +87,7 @@ A loan points to a copy and a user, a copy points to a book
 - **Options**: A separate reservation step or marking the copy as borrowed as soon as the student borrows it online
 - **Choice and reason**: Mark it straight away because it solves the problem without a second system
 - **Trade-off**: A copy that is never collected stays unavailable until staff record a return
-## 8. Limitations and future work
+
 ## 8. Limitations and future work
 - A student can borrow any number of books
 - A book can only be removed if it has no copies to protect the loan history.

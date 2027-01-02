@@ -13,7 +13,7 @@ INSERT INTO books (title, author, isbn) VALUES
     ('Introduction to Python', 'N. Verma', '9780000000005'),
     ('Engineering Chemistry', 'P. Nair', '9780000000006'),
     ('Calculus for Engineers', 'R. Rao', '9780000000007'),
-    ('Calculus for Engineers', 'R. Rao', '9780000000008'),
+    ('Calculus for Engineers 2nd Edition', 'R. Rao', '9780000000008'),
     ('Technical English', 'L. Joseph', '9780000000009'),
     ('Old Lab Manual', 'VIT Staff', NULL);
 

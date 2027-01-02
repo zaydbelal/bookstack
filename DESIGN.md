@@ -18,7 +18,8 @@ Users: There are 2 main groups of users, which are the staff and the students. S
 - Staff can record that a book has been borrowed or returned
 - Staff can view all borrowings that are ongoing
 ## 3. Assumptions
-Editing a book replaces all its details, so the ISBN must be sent again or it will be cleared.
+- Editing a book replaces all its details, so the ISBN must be sent again or it will be cleared.
+- Loans last 14 days. Everyone who signs up is a student. Any logged-in user can borrow.
 ## 4. Architecture
 
 ## 5. Database design
@@ -27,6 +28,23 @@ Editing a book replaces all its details, so the ISBN must be sent again or it wi
 - **borrowings**: borrower name, copy serial number, borrow date, due date, and return date. One row per time a book is borrowed.
 
 ## 6. API structure
+| Method | Address | Who | What it does |
+|---|---|---|---|
+| POST | /register | Anyone | Create a student account |
+| POST | /login | Anyone | Log in |
+| POST | /logout | Anyone | Log out |
+| GET | /me | Logged in | See your own account |
+| GET | /books?q=word | Anyone | Search by title or author |
+| GET | /books/1 | Anyone | View one book |
+| POST | /books | Staff | Add a book |
+| PUT | /books/1 | Staff | Edit a book |
+| POST | /books/1/copies | Staff | Add a copy |
+| POST | /copies/1/borrow | Logged in | Borrow a copy |
+| POST | /copies/1/return | Staff | Record a return, optionally damaged |
+| GET | /borrowers/name/current | That person or staff | Books they have now |
+| GET | /borrowers/name/history | That person or staff | Books they returned |
+| GET | /borrowings | Staff | Every book that is out |
+| GET | /borrowings/overdue | Staff | Late books |
 
 ## 7. Key decisions
 ### Decision: Use ISBN to identify a book

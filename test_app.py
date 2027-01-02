@@ -138,3 +138,11 @@ def test_student_sees_only_own_loans(student):
 def test_logout_forgets_user(student):
     student.post("/logout")
     assert student.get("/me").status_code == 401
+
+def test_staff_can_delete_book_without_copies(staff):
+    response = staff.delete("/books/10")
+    assert response.status_code == 200
+
+def test_cannot_delete_book_with_copies(staff):
+    response = staff.delete("/books/1")
+    assert response.status_code == 409

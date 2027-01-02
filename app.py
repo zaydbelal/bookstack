@@ -355,3 +355,28 @@ def me():
 def logout():
     session.clear()
     return {"message": "Logged out"}
+
+@app.delete("/books/<int:book_id>")
+def delete_book(book_id):
+    user = current_user()
+    if user is None:
+        return {"error": "Please log in first"}, 401
+    if user["role"] != "staff":
+        return {"error": "Only staff can delete books"}, 403
+    conn = get_db()
+    book = conn.execute(
+        "SELECT * FROM books WHERE id = ?", (book_id,)
+    ).fetchone()
+    if book is None:
+        conn.close()
+        return {"error": "Book not found"}, 404
+    try:
+        conn.execute(
+            "DELETE FROM books WHERE id = ?", (book_id,)
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.close()
+        return {"error": "Cannot delete book with existing copies"}, 409
+    conn.close()
+    return {"message": "Book deleted"}
